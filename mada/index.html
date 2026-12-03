@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F5C3F">
+<meta name="description" content="مدى — نظام رعاية وأمان ذكي لمرضى الزهايمر. لأن لكل مريض ما يحتاجه ويطمئنه.">
+<title>مدى | MADA</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. Design tokens (palette taken from the MADA logo)
+   ========================================================= */
+:root{
+  --green-900:#163F2C;
+  --green-800:#1F5C3F;
+  --green-700:#2E6B4A;
+  --green-500:#4E9A6E;
+  --sage-300:#A9CDB5;
+  --sage-100:#E4F0E7;
+  --sage-50:#F2F8F3;
+  --gold-600:#B08A35;
+  --gold-500:#C9A24A;
+  --gold-400:#D4AF5A;
+  --gold-100:#F6ECD3;
+  --cream:#FBF8F1;
+  --white:#FFFFFF;
+  --ink:#1C2A23;
+  --ink-soft:#56665D;
+  --line:#E6E1D4;
+  --warn-600:#B5541C;
+  --warn-500:#D9822B;
+  --warn-100:#FCEBD8;
+  --danger-600:#B23A30;
+  --radius-lg:22px;
+  --radius:16px;
+  --radius-sm:12px;
+  --shadow:0 1px 2px rgba(22,63,44,.06),0 8px 24px rgba(22,63,44,.08);
+  --shadow-lift:0 2px 4px rgba(22,63,44,.08),0 14px 34px rgba(22,63,44,.14);
+  --ease:cubic-bezier(.22,.8,.26,1);
+  --nav-h:72px;
+  --font:"IBM Plex Sans Arabic","Tajawal","Segoe UI",Tahoma,system-ui,sans-serif;
+}
+
+/* =========================================================
+   2. Base
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);background:var(--cream);
+  line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--gold-400);outline-offset:2px;border-radius:10px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));position:relative}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* =========================================================
+   3. App bar & brand mark
+   ========================================================= */
+.appbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(12px + env(safe-area-inset-top)) 18px 12px;
+  background:rgba(251,248,241,.86);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s;
+}
+.appbar.scrolled{border-bottom-color:var(--line);box-shadow:0 6px 18px rgba(22,63,44,.06)}
+.ab-title{min-width:0}
+.ab-title small{display:block;font-size:12px;font-weight:600;color:var(--gold-600);letter-spacing:.2px}
+.ab-title h1{margin:0;font-size:21px;font-weight:700;color:var(--green-900);line-height:1.3}
+.ab-title.swap{animation:titleIn .35s var(--ease)}
+@keyframes titleIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.ab-end{display:flex;align-items:center;gap:10px;flex:none}
+/* The pin mark is cropped from logo.png with CSS (no wordmark, no tagline). */
+.mark{
+  display:block;width:42px;height:42px;border-radius:13px;flex:none;
+  background:#fff url("logo.png") no-repeat 50% 12%/190%;
+  box-shadow:0 0 0 1px rgba(201,162,74,.35),0 4px 12px rgba(22,63,44,.12);
+}
+.mark.sm{width:38px;height:38px;border-radius:11px;box-shadow:none}
+.conn-chip{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green-700);font-weight:600;background:var(--white);border:1px solid var(--sage-100);padding:4px 10px;border-radius:999px}
+.conn-chip i{width:7px;height:7px;border-radius:50%;background:var(--green-500);animation:ping 2.4s infinite}
+
+/* Hero card (one per tab): logo greens, gold orbit accent */
+.hero{
+  position:relative;overflow:hidden;color:#fff;border-radius:26px;padding:18px 18px 20px;margin-bottom:16px;
+  background:
+    radial-gradient(120% 90% at 0% 0%,rgba(212,175,90,.28),transparent 55%),
+    linear-gradient(155deg,#1A5038 0%,#1F5C3F 40%,#2E6B4A 75%,#3B7F5A 100%);
+  box-shadow:0 14px 34px rgba(22,63,44,.28),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:background .6s var(--ease),box-shadow .6s;
+}
+.hero::before{ /* gold orbit, echoing the logo */
+  content:"";position:absolute;width:420px;height:120px;left:-120px;top:22px;border-radius:50%;
+  border:1.5px solid rgba(212,175,90,.45);transform:rotate(-14deg);pointer-events:none;
+}
+.hero > *{position:relative;z-index:1}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.hero-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.16);white-space:nowrap}
+.hero-chip svg{width:15px;height:15px}
+.hero-chip.ghost{background:rgba(212,175,90,.2);border-color:rgba(212,175,90,.4);color:#F7E6BC}
+.hero-main{display:flex;align-items:center;gap:14px}
+.hero-main > div:nth-child(2){flex:1;min-width:0}
+.hero h2{margin:0;font-size:23px;font-weight:700;line-height:1.3}
+.hero-main p{margin:2px 0 0;font-size:13.5px;opacity:.85}
+.hero-note{margin:14px 0 0;font-size:14px;line-height:1.7;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12)}
+.hero-h{margin:0 0 14px !important;font-size:20px !important}
+.hero .pill.ok{background:rgba(255,255,255,.16);color:#fff}
+.hero .pill.warn{background:#fff;color:var(--warn-600)}
+.hero .avatar.lg{background:linear-gradient(160deg,#fff,var(--sage-100));box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.hero .avatar::after{border-color:var(--green-800)}
+
+.sec-title{display:flex;align-items:baseline;gap:8px;margin:6px 4px 12px;font-size:16px;color:var(--green-900)}
+.sec-title small{font-size:12.5px;color:var(--ink-soft);font-weight:500}
+
+/* =========================================================
+   4. Views & transitions
+   ========================================================= */
+main{padding:8px 16px 0}
+.view{display:none}
+.view.active{display:block;animation:viewIn .42s var(--ease) both}
+.view.leaving{display:block;animation:viewOut .18s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes viewOut{to{opacity:0;transform:translateY(-6px)}}
+
+/* =========================================================
+   5. Cards & common bits
+   ========================================================= */
+.card{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;border:1px solid rgba(230,225,212,.7)}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:700;color:var(--green-800);display:flex;align-items:center;gap:8px}
+.card h3 > [data-icon]{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--sage-100);color:var(--green-800);flex:none}
+.card h3 svg{width:18px;height:18px;flex:none}
+.muted{color:var(--ink-soft);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.pill.ok{background:var(--sage-100);color:var(--green-800)}
+.pill.warn{background:var(--warn-100);color:var(--warn-600)}
+.pill.gold{background:var(--gold-100);color:var(--gold-600)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+
+/* =========================================================
+   6. View 1 — Emergency QR profile
+   ========================================================= */
+.avatar{
+  width:64px;height:64px;border-radius:20px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(160deg,var(--sage-100),var(--sage-300));color:var(--green-800);font-size:26px;font-weight:700;
+  position:relative;
+}
+.avatar::after{content:"";position:absolute;bottom:-4px;left:-4px;width:20px;height:20px;border-radius:50%;background:var(--gold-400);border:3px solid #fff}
+
+.care-note{background:var(--sage-50);border-radius:var(--radius);padding:12px 14px}
+.care-note b{color:var(--green-800);font-size:15px}
+.care-note ul{margin:0;padding:0;list-style:none;counter-reset:tip}
+.care-note li{position:relative;margin:6px 0;padding-right:30px;font-size:14.5px;counter-increment:tip}
+.care-note li::before{content:counter(tip);position:absolute;right:0;top:2px;width:21px;height:21px;border-radius:7px;background:var(--green-800);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+
+.contact{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.contact:last-child{border-bottom:0;padding-bottom:0}
+.contact .c-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--sage-100);color:var(--green-800)}
+.contact .c-ic.backup{background:var(--gold-100);color:var(--gold-600)}
+.contact .c-ic svg{width:22px;height:22px}
+.contact .info{flex:1;min-width:0}
+.contact .info b{display:block;font-size:15px}
+.contact .info span{font-size:13px;color:var(--ink-soft)}
+.contact .num{font-size:13px;font-weight:600;color:var(--green-800)}
+.mini-call{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sage-50);color:var(--green-800);border:1px solid var(--sage-100);transition:transform .2s var(--ease),background .2s}
+.mini-call:active{transform:scale(.92)}
+.mini-call svg{width:20px;height:20px}
+
+.medical{display:grid;gap:8px}
+.medical .row{display:flex;gap:10px;align-items:flex-start;background:var(--warn-100);border-radius:var(--radius-sm);padding:10px 12px;font-size:14.5px}
+.medical .row svg{width:20px;height:20px;flex:none;color:var(--warn-600);margin-top:2px}
+.medical .row.soft{background:var(--sage-50)}
+.medical .row.soft svg{color:var(--green-700)}
+
+.actions{display:grid;gap:10px;margin-bottom:14px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  min-height:56px;border-radius:var(--radius);font-weight:700;font-size:16px;padding:12px 16px;
+  transition:transform .18s var(--ease),box-shadow .2s,filter .2s;position:relative;overflow:hidden;
+}
+.btn svg{width:22px;height:22px;flex:none}
+.btn:active{transform:scale(.975)}
+.btn-primary{background:var(--green-800);color:#fff;box-shadow:0 8px 20px rgba(31,92,63,.28)}
+.btn-wa{background:#fff;color:var(--green-800);border:1.5px solid var(--sage-300)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-400),var(--gold-500));color:var(--green-900);box-shadow:0 8px 20px rgba(201,162,74,.32)}
+.btn-ghost{background:var(--sage-50);color:var(--green-800);min-height:44px;font-size:14.5px;border:1px solid var(--sage-100)}
+.btn[disabled]{filter:saturate(.4);opacity:.8;cursor:progress}
+.btn .spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(22,63,44,.25);border-top-color:var(--green-900);animation:spin .8s linear infinite;display:none}
+.btn.loading .spinner{display:block}
+.btn.loading .b-ic{display:none}
+.privacy{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink-soft);padding:0 6px 6px}
+.privacy svg{width:16px;height:16px;flex:none;margin-top:3px;color:var(--green-500)}
+
+.loc-result{display:none;margin-top:10px;background:var(--sage-50);border-radius:var(--radius-sm);padding:12px;font-size:14px}
+.loc-result.show{display:block;animation:viewIn .35s var(--ease)}
+.loc-result a{color:var(--green-800);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+/* =========================================================
+   7. View 2 — Family dashboard & safe zones
+   ========================================================= */
+.hero.status-card.outside{
+  background:
+    radial-gradient(120% 90% at 0% 0%,rgba(255,214,150,.35),transparent 55%),
+    linear-gradient(155deg,#7A3410 0%,#A4481A 45%,#C9652A 100%);
+  box-shadow:0 14px 34px rgba(150,70,20,.3),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.status-card .zone-map{margin-top:16px;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+
+.zone-map{
+  position:relative;height:190px;border-radius:var(--radius);overflow:hidden;
+  background:
+    linear-gradient(90deg,rgba(31,92,63,.05) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(rgba(31,92,63,.05) 1px,transparent 1px) 0 0/28px 28px,
+    var(--sage-50);
+  border:1px solid var(--sage-100);
+}
+.zone-map .road{position:absolute;background:#fff;border:1px solid var(--line)}
+.zone-map .r1{height:14px;left:-10px;right:-10px;top:120px;transform:rotate(-8deg)}
+.zone-map .r2{width:14px;top:-10px;bottom:-10px;left:150px;transform:rotate(12deg)}
+.zone-ring{
+  position:absolute;width:150px;height:150px;left:50%;top:50%;transform:translate(-50%,-50%);
+  border-radius:50%;background:rgba(78,154,110,.16);border:2px dashed var(--green-500);
+  transition:background .5s,border-color .5s;
+}
+.zone-ring::after{content:"النطاق الآمن";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--green-700);white-space:nowrap}
+.status-card.outside .zone-ring{background:rgba(217,130,43,.08);border-color:var(--warn-500)}
+.status-card.outside .zone-ring::after{color:var(--warn-600)}
+.home-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:10px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow);color:var(--green-800)}
+.home-pin svg{width:18px;height:18px}
+.patient-dot{
+  position:absolute;width:22px;height:22px;border-radius:50%;background:var(--green-700);border:3px solid #fff;
+  left:calc(50% + 28px);top:calc(50% - 30px);transform:translate(-50%,-50%);
+  box-shadow:0 0 0 0 rgba(46,107,74,.5);animation:ping 2s infinite;
+  transition:left .9s var(--ease),top .9s var(--ease),background .4s;
+}
+.status-card.outside .patient-dot{left:calc(50% - 112px);top:calc(50% + 52px);background:var(--warn-500);animation:pingWarn 1.6s infinite}
+@media (max-width:360px){.status-card.outside .patient-dot{left:calc(50% - 100px)}}
+
+.zone-toggle{
+  margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--sage-50);border-radius:var(--radius);padding:12px 14px;
+}
+.zone-toggle .lbl b{display:block;font-size:15px}
+.zone-toggle .lbl span{font-size:12.5px;color:var(--ink-soft)}
+
+/* segmented inside/outside switch */
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:999px;padding:4px;border:1px solid var(--line);min-width:150px;flex:none}
+.seg button{position:relative;z-index:1;padding:8px 14px;white-space:nowrap;font-size:13.5px;font-weight:700;border-radius:999px;color:var(--ink-soft);transition:color .3s}
+.seg button[aria-pressed="true"]{color:#fff}
+.seg .thumb{position:absolute;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:999px;background:var(--green-800);transition:transform .45s var(--ease),background .4s}
+.seg.out .thumb{transform:translateX(-100%);background:var(--warn-500)}
+
+.state-banner{display:flex;gap:10px;align-items:flex-start;margin-top:12px;border-radius:var(--radius-sm);padding:12px 14px;font-size:14px;transition:background .4s}
+.state-banner svg{width:20px;height:20px;flex:none;margin-top:2px}
+.state-banner.ok{background:var(--sage-100);color:var(--green-900)}
+.state-banner.warn{background:var(--warn-100);color:#7A3410}
+
+.place{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius);border:1px solid var(--line);margin-bottom:10px;background:#fff;transition:border-color .3s,background .3s,transform .2s var(--ease);width:100%;text-align:right}
+.place:last-child{margin-bottom:0}
+.place:active{transform:scale(.985)}
+.place .p-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--sage-50);color:var(--green-800);flex:none;transition:background .3s,color .3s}
+.place .p-ic svg{width:22px;height:22px}
+.place .p-info{flex:1;min-width:0}
+.place .p-info b{display:block;font-size:15px}
+.place .p-info span{font-size:12.5px;color:var(--ink-soft)}
+.place .p-state{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--sage-50);color:var(--ink-soft);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.place.here{border-color:var(--green-500);background:var(--sage-50)}
+.place.here .p-ic{background:var(--green-800);color:#fff}
+.place.here .p-state{background:var(--green-800);color:#fff}
+.place.here .p-state .dot{animation:blink 1.4s infinite}
+.place.away .p-state{background:var(--warn-100);color:var(--warn-600)}
+
+/* wearable */
+.wear{display:flex;gap:16px;align-items:center}
+.watch{position:relative;width:104px;height:128px;flex:none;display:grid;place-items:center}
+.watch .strap{position:absolute;width:52px;height:128px;border-radius:14px;background:linear-gradient(var(--green-700),var(--green-800));left:26px}
+.watch .face{
+  position:relative;width:90px;height:90px;border-radius:26px;background:#0F2A1E;border:5px solid #24382E;
+  display:grid;place-items:center;color:#fff;text-align:center;box-shadow:var(--shadow-lift);
+}
+.watch .face .mark{margin:0 auto}
+.wear-title{color:var(--green-900);font-size:15.5px}
+.watch .led{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--green-500);box-shadow:0 0 8px var(--green-500)}
+.watch .time{font-size:11px;font-weight:600;opacity:.85;margin-top:2px}
+.watch.alerting .face{animation:buzz .32s linear 6}
+.watch.alerting .led{background:var(--gold-400);box-shadow:0 0 0 0 rgba(212,175,90,.8),0 0 14px var(--gold-400);animation:glow 1s ease-in-out infinite}
+.watch.out .led{background:var(--warn-500);box-shadow:0 0 14px var(--warn-500);animation:glow 1.2s ease-in-out infinite}
+.wear-info{flex:1;min-width:0}
+.wear-info .modes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.wear-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.wear-stats div{background:var(--sage-50);border-radius:var(--radius-sm);padding:10px 6px;text-align:center}
+.wear-stats b{display:block;font-size:15px;color:var(--green-800)}
+.wear-stats span{font-size:11.5px;color:var(--ink-soft)}
+.battery{display:inline-block;width:26px;height:12px;border:2px solid var(--green-800);border-radius:3px;position:relative;vertical-align:middle;margin-inline-end:4px}
+.battery::after{content:"";position:absolute;inset:1px;right:auto;width:70%;background:var(--green-500);border-radius:1px}
+
+/* =========================================================
+   8. View 3 — Alerts & activity log
+   ========================================================= */
+.log-tools{display:flex;gap:8px;align-items:center}
+.clear-btn{font-size:12.5px;font-weight:700;color:var(--green-900);padding:6px 12px;border-radius:999px;background:#fff;transition:background .2s,color .2s}
+.clear-btn.confirm{background:var(--danger-600);color:#fff;border-color:var(--danger-600)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.summary div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);padding:12px 8px;text-align:center}
+.summary b{display:block;font-size:24px;color:#fff;line-height:1.25}
+.summary span{font-size:12px;color:rgba(255,255,255,.8)}
+.summary .w b{color:var(--gold-400)}
+
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;top:10px;bottom:10px;right:22px;width:2px;background:linear-gradient(var(--sage-300),var(--line))}
+.ev{position:relative;display:flex;gap:12px;padding:0 0 12px}
+.ev.new{animation:evIn .5s var(--ease) both}
+@keyframes evIn{from{opacity:0;transform:translateX(-14px) scale(.98)}to{opacity:1;transform:none}}
+.ev .e-ic{position:relative;z-index:1;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex:none;border:3px solid var(--cream)}
+.ev .e-ic svg{width:21px;height:21px}
+.ev .e-body{flex:1;min-width:0;background:#fff;border-radius:var(--radius);padding:11px 14px;box-shadow:var(--shadow);border:1px solid rgba(230,225,212,.7)}
+.ev .e-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ev .e-top b{font-size:14.5px}
+.ev time{font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.ev p{margin:2px 0 0;font-size:13.5px;color:var(--ink-soft);overflow-wrap:anywhere}
+.ev .e-data{margin-top:6px;font-size:12px;color:var(--green-700);background:var(--sage-50);border-radius:8px;padding:4px 8px;display:inline-block}
+.ev .push{font-size:11px;font-weight:600;color:var(--ink-soft);margin-top:6px;display:flex;align-items:center;gap:4px}
+.ev .push.sent{color:var(--green-700)}
+.ev .push.fail{color:var(--danger-600)}
+.t-info .e-ic{background:var(--sage-100);color:var(--green-800)}
+.t-gold .e-ic{background:var(--gold-100);color:var(--gold-600)}
+.t-warn .e-ic{background:var(--warn-100);color:var(--warn-600)}
+.t-warn .e-body{border-color:#F3D3B2}
+.empty{text-align:center;padding:36px 20px;color:var(--ink-soft)}
+.empty .e-art{width:78px;height:78px;margin:0 auto 12px;border-radius:24px;background:var(--sage-50);display:grid;place-items:center;color:var(--sage-300)}
+.empty .e-art svg{width:40px;height:40px}
+.empty b{display:block;color:var(--green-800);font-size:16px;margin-bottom:4px}
+
+/* =========================================================
+   9. Toast banner
+   ========================================================= */
+.toast-wrap{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top));z-index:50;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+.toast{
+  pointer-events:auto;width:100%;max-width:456px;display:flex;gap:12px;align-items:center;
+  background:var(--green-900);color:#fff;border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow-lift);
+  animation:toastIn .45s var(--ease) both;
+}
+.toast.warn{background:#7A3410}
+.toast.gold{background:linear-gradient(135deg,var(--gold-500),var(--gold-600));color:var(--green-900)}
+.toast .t-ic{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.toast .t-ic svg{width:19px;height:19px}
+.toast b{display:block;font-size:14.5px}
+.toast span{font-size:13px;opacity:.9}
+.toast.out{animation:toastOut .3s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-12px)}}
+
+/* =========================================================
+   10. Bottom tab bar
+   ========================================================= */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--cream) 55%,rgba(251,248,241,0));pointer-events:none;
+}
+.tabs{pointer-events:auto;max-width:456px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:relative;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:22px;padding:5px;box-shadow:0 10px 30px rgba(22,63,44,.16),0 0 0 1px rgba(230,225,212,.8)}
+.tabs .ind{position:absolute;top:5px;bottom:5px;right:5px;width:calc((100% - 10px - 12px)/3);border-radius:17px;background:linear-gradient(155deg,var(--green-800),var(--green-700));box-shadow:0 6px 14px rgba(31,92,63,.3),inset 0 -2px 0 rgba(212,175,90,.7);transition:transform .45s var(--ease)}
+.tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;border-radius:15px;font-size:12.5px;font-weight:600;color:var(--ink-soft);transition:color .3s}
+.tab svg{width:22px;height:22px}
+.tab[aria-selected="true"]{color:#fff}
+.badge{position:absolute;top:2px;left:calc(50% - 22px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--gold-500);color:var(--green-900);font-size:11px;font-weight:700;display:grid;place-items:center;transform:scale(0);transition:transform .3s var(--ease)}
+.badge.show{transform:scale(1)}
+.badge.bump{animation:bump .5s var(--ease)}
+
+/* =========================================================
+   10b. Settings sheet, sync chip, scan mode
+   ========================================================= */
+.conn-chip{cursor:pointer}
+.conn-chip.local i{background:var(--gold-500);animation:none}
+.conn-chip.connecting i{background:var(--gold-400);animation:blink 1s infinite}
+.conn-chip.error{color:var(--danger-600);border-color:#F0D2CE}
+.conn-chip.error i{background:var(--danger-600);animation:none}
+.icon-btn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid var(--sage-100);color:var(--green-800);transition:transform .2s var(--ease)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:20px;height:20px}
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(15,35,25,.38);opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:61;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:88vh;overflow:auto;
+  background:var(--cream);border-radius:28px 28px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(105%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s;box-shadow:0 -20px 50px rgba(15,35,25,.25);
+}
+.sheet.open{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+.sheet .grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px}
+.sheet-head h2{margin:0;font-size:19px;color:var(--green-900)}
+.status-line{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:10px}
+.status-line i{width:9px;height:9px;border-radius:50%;background:var(--gold-500);flex:none}
+.status-line.online i{background:var(--green-500)}
+.status-line.error{color:var(--danger-600)}
+.status-line.error i{background:var(--danger-600)}
+.field{width:100%;min-height:110px;border-radius:var(--radius-sm);border:1px solid var(--line);background:#fff;padding:10px 12px;font:13px/1.5 ui-monospace,Consolas,monospace;direction:ltr;text-align:left;resize:vertical}
+.field:focus{outline:2px solid var(--gold-400);border-color:transparent}
+.row-btns{display:flex;gap:8px;margin-top:10px}
+.row-btns .btn{min-height:44px;font-size:14.5px}
+.code{direction:ltr;unicode-bidi:isolate;font:600 14px ui-monospace,Consolas,monospace;background:#fff;border:1px dashed var(--sage-300);border-radius:10px;padding:8px 10px;display:block;text-align:center;word-break:break-all;color:var(--green-800)}
+.steps{margin:10px 0 0;padding:0 20px 0 0;font-size:14px}
+.steps li{margin:4px 0}
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:14.5px}
+.switch{position:relative;width:50px;height:30px;flex:none}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .3s}
+.switch span::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .3s var(--ease)}
+.switch input:checked + span{background:var(--green-700)}
+.switch input:checked + span::after{transform:translateX(-20px)}
+.switch input:focus-visible + span{outline:3px solid var(--gold-400);outline-offset:2px}
+body.scan-mode .tabbar{display:none}
+body.scan-mode .app{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+body.scan-mode #btnSettings{display:none}
+body.scan-mode #syncChip{cursor:default}
+
+/* =========================================================
+   11. Keyframes & motion preferences
+   ========================================================= */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(78,154,110,.55)}80%,100%{box-shadow:0 0 0 14px rgba(78,154,110,0)}}
+@keyframes pingWarn{0%{box-shadow:0 0 0 0 rgba(217,130,43,.6)}80%,100%{box-shadow:0 0 0 18px rgba(217,130,43,0)}}
+@keyframes blink{50%{opacity:.25}}
+@keyframes glow{50%{opacity:.35;transform:scale(.8)}}
+@keyframes buzz{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-1.2deg)}75%{transform:translateX(2px) rotate(1.2deg)}}
+@keyframes bump{40%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= App bar (RTL: title right, brand mark left) ================= -->
+  <header class="appbar" id="appbar">
+    <div class="ab-title">
+      <small id="abEyebrow">ساعة مدى · رمز QR</small>
+      <h1 id="abTitle">بطاقة الطوارئ</h1>
+    </div>
+    <div class="ab-end">
+      <button type="button" class="conn-chip local" id="syncChip" title="حالة الربط"><i></i><span>محلي</span></button>
+      <button type="button" class="icon-btn" id="btnSettings" aria-label="الإعدادات والربط" data-icon="settings"></button>
+      <span class="mark" role="img" aria-label="مدى MADA"></span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= View 1: Emergency QR profile ================= -->
+    <section class="view active" id="view-profile" role="tabpanel" aria-labelledby="tab-profile">
+      <div class="hero">
+        <div class="hero-top">
+          <span class="hero-chip"><span data-icon="qr"></span>تم مسح رمز الساعة</span>
+          <span class="hero-chip ghost">بيانات تجريبية</span>
+        </div>
+        <div class="hero-main">
+          <div class="avatar lg" aria-hidden="true" data-bind="initial">ع</div>
+          <div>
+            <h2 id="patientName" data-bind="name">العم عبدالله</h2>
+            <p id="patientMeta">72 سنة · مصاب بالزهايمر (مرحلة متوسطة)</p>
+          </div>
+        </div>
+        <p class="hero-note">شكرًا لأنك توقفت للمساعدة. ابقَ معه بهدوء، وتواصل مع أهله من الأزرار أدناه.</p>
+      </div>
+
+      <article class="card">
+        <h3><span data-icon="heart"></span>كيف تتعامل معه بهدوء</h3>
+        <div class="care-note">
+          <ul id="careTips"></ul>
+        </div>
+      </article>
+
+      <div class="actions">
+        <a class="btn btn-primary" id="btnCall" href="tel:05XXXXXXXX">
+          <span data-icon="phone"></span>اتصل بمقدم الرعاية
+        </a>
+        <a class="btn btn-wa" id="btnWhatsApp" href="#" target="_blank" rel="noopener">
+          <span data-icon="chat"></span>راسل مقدم الرعاية عبر واتساب
+        </a>
+        <button class="btn btn-gold" id="btnShareLocation" type="button">
+          <span class="spinner" aria-hidden="true"></span><span class="b-ic" data-icon="pin"></span>
+          <span class="b-label">أرسل الموقع وتنبيهًا للعائلة</span>
+        </button>
+        <div class="loc-result" id="locResult" role="status"></div>
+      </div>
+
+      <article class="card">
+        <h3><span data-icon="users"></span>جهات التواصل</h3>
+        <div id="contacts"></div>
+      </article>
+
+      <article class="card">
+        <h3><span data-icon="medical"></span>ملاحظات طبية مهمة</h3>
+        <div class="medical" id="medical"></div>
+      </article>
+
+      <p class="privacy"><span data-icon="lock"></span>نعرض هنا الحد الأدنى من المعلومات حفاظًا على خصوصيته. لا يُحفظ موقعك ولا يُشارك إلا عند ضغطك على زر الإرسال.</p>
+    </section>
+
+    <!-- ================= View 2: Family dashboard & safe zones ================= -->
+    <section class="view" id="view-family" role="tabpanel" aria-labelledby="tab-family">
+      <article class="hero status-card" id="statusCard">
+        <div class="hero-top">
+          <span class="hero-chip"><span data-icon="shield"></span>النطاق الآمن · 500 م</span>
+          <span class="pill ok" id="zonePill"><span class="dot"></span>داخل النطاق</span>
+        </div>
+        <div class="hero-main">
+          <div class="avatar lg" aria-hidden="true" data-bind="initial">ع</div>
+          <div>
+            <h2 data-bind="name">العم عبدالله</h2>
+            <p id="lastUpdate">آخر تحديث: الآن</p>
+          </div>
+        </div>
+        <div class="zone-map" aria-hidden="true">
+          <div class="road r1"></div><div class="road r2"></div>
+          <div class="zone-ring"></div>
+          <div class="home-pin" data-icon="home"></div>
+          <div class="patient-dot"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="zone-toggle">
+          <div class="lbl"><b>النطاق الآمن</b><span>محاكاة للعرض المباشر</span></div>
+          <div class="seg" id="zoneSeg" role="group" aria-label="موقع المريض بالنسبة للنطاق الآمن">
+            <span class="thumb"></span>
+            <button type="button" data-zone="inside" aria-pressed="true">داخل</button>
+            <button type="button" data-zone="outside" aria-pressed="false">خارج</button>
+          </div>
+        </div>
+
+        <div class="state-banner ok" id="zoneBanner" role="status"></div>
+      </article>
+
+      <article class="card">
+        <h3><span data-icon="pin"></span>الأماكن المألوفة</h3>
+        <p class="muted" style="margin:-4px 0 12px">اضغط على مكان لمحاكاة وصوله إليه.</p>
+        <div id="placesList"></div>
+      </article>
+
+      <article class="card">
+        <h3><span data-icon="watch"></span>ساعة مدى</h3>
+        <div class="wear">
+          <div class="watch" id="watch" aria-hidden="true">
+            <div class="strap"></div>
+            <div class="face">
+              <span class="led"></span>
+              <div><span class="mark sm"></span><div class="time" id="watchTime">--:--</div></div>
+            </div>
+          </div>
+          <div class="wear-info">
+            <b class="wear-title">الوضع الصامت مفعّل</b>
+            <div class="modes">
+              <span class="pill ok">اهتزاز لطيف</span>
+              <span class="pill gold">ضوء تنبيه</span>
+            </div>
+            <p class="muted" style="margin:0" id="wearText">بدون أصوات مزعجة، حتى لا يرتبك أو يخاف. التنبيه يلفت انتباهه بهدوء.</p>
+          </div>
+        </div>
+        <div class="wear-stats">
+          <div><b><span class="battery"></span>78%</b><span>البطارية</span></div>
+          <div><b>GPS</b><span>إشارة قوية</span></div>
+          <div><b>QR</b><span>جاهز للمسح</span></div>
+        </div>
+        <button class="btn btn-ghost" id="btnTestWatch" type="button" style="margin-top:12px">
+          <span data-icon="vibrate"></span>اختبر التنبيه الصامت على الساعة
+        </button>
+      </article>
+    </section>
+
+    <!-- ================= View 3: Alerts & activity log ================= -->
+    <section class="view" id="view-alerts" role="tabpanel" aria-labelledby="tab-alerts">
+      <div class="hero">
+        <div class="hero-top">
+          <span class="hero-chip"><span data-icon="clock"></span>سجل مباشر</span>
+          <button class="clear-btn" id="btnClear" type="button">مسح السجل</button>
+        </div>
+        <h2 class="hero-h">ما حدث خلال العرض</h2>
+        <div class="summary">
+          <div><b id="sumTotal">0</b><span>كل الأحداث</span></div>
+          <div class="w"><b id="sumWarn">0</b><span>تنبيهات مهمة</span></div>
+          <div><b id="sumLast">—</b><span>آخر حدث</span></div>
+        </div>
+      </div>
+      <h3 class="sec-title">الأحداث <small>الأحدث أولًا</small></h3>
+      <ul class="timeline" id="timeline" aria-live="polite"></ul>
+    </section>
+  </main>
+</div>
+
+<!-- ================= Settings sheet ================= -->
+<div class="sheet-bg" id="sheetBg"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="sheet-head">
+    <h2 id="sheetTitle">الربط والإعدادات</h2>
+    <button type="button" class="icon-btn" id="btnCloseSheet" aria-label="إغلاق" data-icon="close"></button>
+  </div>
+
+  <article class="card">
+    <h3><span data-icon="database"></span>قاعدة البيانات (Firebase)</h3>
+    <div class="status-line" id="fbStatus"><i></i><span>وضع محلي: البيانات محفوظة على هذا الجهاز فقط</span></div>
+    <p class="muted" style="margin:0 0 8px">الصق إعدادات تطبيق الويب من Firebase Console (Project settings ← Your apps ← SDK setup and configuration).</p>
+    <textarea class="field" id="fbConfigInput" spellcheck="false" placeholder="const firebaseConfig = {&#10;  apiKey: &quot;...&quot;,&#10;  authDomain: &quot;...&quot;,&#10;  projectId: &quot;...&quot;,&#10;  ...&#10;};"></textarea>
+    <div class="row-btns">
+      <button type="button" class="btn btn-primary" id="btnSaveFb">حفظ والربط</button>
+      <button type="button" class="btn btn-ghost" id="btnClearFb">إلغاء الربط</button>
+    </div>
+  </article>
+
+  <article class="card">
+    <h3><span data-icon="bell"></span>إشعارات الجوال (ntfy)</h3>
+    <p class="muted" style="margin:0 0 8px">كل تنبيه يصل لجوالات العائلة عبر تطبيق ntfy المجاني. اشتركوا جميعًا في هذه القناة:</p>
+    <code class="code" id="ntfyTopic"></code>
+    <div class="row-btns">
+      <a class="btn btn-gold" id="btnSubscribe" href="#" target="_blank" rel="noopener">فتح القناة</a>
+      <button type="button" class="btn btn-ghost" id="btnTestPush">إرسال إشعار تجربة</button>
+    </div>
+    <label class="switch-row"><span>إرسال الإشعارات من هذا الجهاز</span><span class="switch"><input type="checkbox" id="pushToggle"><span></span></span></label>
+    <ol class="steps">
+      <li>ثبّت تطبيق <b>ntfy</b> من App Store أو Google Play.</li>
+      <li>اضغط <b>+</b> واكتب اسم القناة أعلاه كما هو.</li>
+      <li>اسمح بالإشعارات، ثم جرّب زر «إرسال إشعار تجربة».</li>
+    </ol>
+  </article>
+
+  <article class="card">
+    <h3><span data-icon="qr"></span>رابط رمز QR على الساعة</h3>
+    <p class="muted" style="margin:0 0 8px">هذا الرابط يُطبع كرمز QR على الساعة. من يمسحه يرى بطاقة الطوارئ فقط، دون لوحة العائلة أو السجل.</p>
+    <code class="code" id="scanUrl"></code>
+    <div class="row-btns">
+      <a class="btn btn-ghost" id="btnOpenScan" href="#" target="_blank" rel="noopener">افتح كأنك مسحت الرمز</a>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Toasts ================= -->
+<div class="toast-wrap" id="toasts" aria-live="assertive"></div>
+
+<!-- ================= Bottom tabs ================= -->
+<nav class="tabbar" aria-label="التنقل">
+  <div class="tabs" role="tablist">
+    <span class="ind" id="tabInd"></span>
+    <button class="tab" role="tab" id="tab-profile" data-view="profile" aria-selected="true" aria-controls="view-profile"><span data-icon="qr"></span>بطاقة الطوارئ</button>
+    <button class="tab" role="tab" id="tab-family" data-view="family" aria-selected="false" aria-controls="view-family"><span data-icon="shield"></span>العائلة</button>
+    <button class="tab" role="tab" id="tab-alerts" data-view="alerts" aria-selected="false" aria-controls="view-alerts"><span data-icon="bell"></span>التنبيهات<span class="badge" id="alertBadge">0</span></button>
+  </div>
+</nav>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   CONFIG — demo data (all sample values, no real people)
+   ========================================================= */
+const CONFIG = {
+  patient: { id: 'MADA-DEMO-001' },
+  // Simulated position used when geolocation is unavailable or refused (Riyadh, sample).
+  fallbackLocation: { lat: 24.7136, lng: 46.6753 },
+
+  /* ---------- Firebase (Firestore) ----------
+     Paste the web app config from Firebase Console here so EVERY device
+     (family phones, the QR page) shares the same live data. Until then,
+     a config pasted in the in-app settings sheet works on that device only,
+     and with neither the app runs in local mode. */
+  firebase: {
+    apiKey: 'AIzaSyBUO0pJvUS9OeYGouP_J9xmTGQ0kGNbhp8',
+    authDomain: 'mada-hackathon.firebaseapp.com',
+    projectId: 'mada-hackathon',
+    storageBucket: 'mada-hackathon.firebasestorage.app',
+    messagingSenderId: '97477521765',
+    appId: '1:97477521765:web:519128fae133799c75b18c'
+  },
+  firebaseSdk: 'https://www.gstatic.com/firebasejs/10.12.2/',
+
+  /* ---------- ntfy push notifications ----------
+     Every alert is published to this topic. Family members subscribe to it
+     in the ntfy app (iPhone / Android) to get the notifications. */
+  ntfy: {
+    enabled: true,
+    server: 'https://ntfy.sh',
+    topic: 'mada-336ad3e28f'
+  }
+};
+
+/* Patient profile — demo data. Seeded into Firestore on first connect,
+   then read back from there (edit it in Firestore to change the card). */
+const DEFAULT_PROFILE = {
+  name: 'العم عبدالله',
+  age: 72,
+  condition: 'مصاب بالزهايمر (مرحلة متوسطة)',
+  careTips: [
+    'اقترب من الأمام وعرّف بنفسك بصوت هادئ وبطيء.',
+    'نادِه باسمه «أبو محمد» ولا تجادله إن أخطأ في المكان أو الوقت.',
+    'طمئنه أن أهله في الطريق، وابقَ معه في مكان آمن ومظلل.',
+    'تجنّب الإمساك به بقوة أو رفع الصوت؛ قد يربكه ذلك.'
+  ],
+  caregiver: { name: 'محمد', relation: 'ابنه', phone: '05XXXXXXXX', whatsapp: '966500000000' },
+  backup:    { name: 'سارة', relation: 'ابنته', phone: '05YYYYYYYY' },
+  medical: [
+    { level: 'alert', title: 'حساسية', text: 'البنسلين.' },
+    { level: 'alert', title: 'سكري النوع الثاني', text: 'إن بدا متعبًا أو متعرقًا قدّم له عصيرًا أو تمرًا.' },
+    { level: 'info',  title: '', text: 'يتناول أدوية ضغط صباحًا ومساءً. لا تعطه أي دواء.' }
+  ]
+};
+let PROFILE = JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+
+const STORAGE_KEY = 'mada.alerts.v1';
+const FB_KEY = 'mada.firebaseConfig';
+const PUSH_KEY = 'mada.pushFromDevice';
+// A QR scan opens the page with ?scan=1: passerby mode (emergency card only).
+const SCAN_MODE = new URLSearchParams(location.search).has('scan');
+
+/* =========================================================
+   Icons (inline SVG, stroke-based)
+   ========================================================= */
+const ICONS = {
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 18v3h-3"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  chat:'<path d="M3 21l1.7-4.6A8.5 8.5 0 1 1 8 19.6L3 21z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/>',
+  pin:'<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  medical:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/>',
+  alert:'<path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4M12 17h.01"/>',
+  heart:'<path d="M12 20s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.2 12 20 12 20z"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  mosque:'<path d="M12 3c0 2-3 3-3 6h6c0-3-3-4-3-6z"/><path d="M5 21V12M19 21V12M4 12h2M18 12h2M8 21v-8h8v8M3 21h18"/><path d="M12 21v-3"/>',
+  store:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9"/><path d="M5 11v10h14V11M10 21v-5h4v5"/>',
+  clinic:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M12 8v6M9 11h6M9 21v-3h6v3"/>',
+  watch:'<rect x="6" y="6" width="12" height="12" rx="3.5"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2.5l1.5 1"/>',
+  vibrate:'<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8v8M20 8v8M2 10v4M22 10v4"/>',
+  shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+  exit:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
+  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  database:'<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'
+};
+const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+const hydrateIcons = (root = document) => root.querySelectorAll('[data-icon]').forEach(el => {
+  if (!el.dataset.iconDone) { el.insertAdjacentHTML('afterbegin', svg(el.dataset.icon)); el.dataset.iconDone = '1'; }
+});
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = (ts) => new Date(ts).toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+const fmtShort = (ts) => new Date(ts).toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+function relTime(ts) {
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 10) return 'الآن';
+  if (s < 60) return `قبل ${s} ث`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `قبل ${m} د`;
+  return fmtShort(ts);
+}
+
+/* =========================================================
+   Alert types — label, icon and tone for the timeline
+   ========================================================= */
+const ALERT_TYPES = {
+  qr_scanned:       { label: 'تم مسح رمز QR',            icon: 'qr',      tone: 'gold', priority: 4 },
+  zone_exit:        { label: 'خرج من النطاق الآمن',       icon: 'exit',    tone: 'warn', priority: 5 },
+  zone_return:      { label: 'عاد إلى النطاق الآمن',      icon: 'shield',  tone: 'info', priority: 3 },
+  location_shared:  { label: 'تمت مشاركة الموقع',         icon: 'pin',     tone: 'warn', priority: 5 },
+  caregiver_called: { label: 'اتصال بمقدم الرعاية',       icon: 'phone',   tone: 'gold', priority: 4 },
+  whatsapp_opened:  { label: 'رسالة واتساب لمقدم الرعاية', icon: 'chat',    tone: 'gold', priority: 3 },
+  place_arrival:    { label: 'وصل إلى مكان مألوف',        icon: 'home',    tone: 'info', priority: 2 },
+  watch_test:       { label: 'اختبار التنبيه الصامت',      icon: 'vibrate', tone: 'info', priority: 2 },
+  push_test:        { label: 'إشعار تجربة',               icon: 'bell',    tone: 'info', priority: 3 }
+};
+const isWarn = (a) => ALERT_TYPES[a.type]?.tone === 'warn';
+
+/* =========================================================
+   State
+   ========================================================= */
+const state = {
+  alerts: loadAlerts(),
+  zone: 'inside',
+  place: 'home',
+  unseen: 0,
+  view: 'profile',
+  knownIds: new Set()
+};
+state.alerts.forEach(a => state.knownIds.add(a.id));
+
+function loadAlerts() {
+  try { const a = JSON.parse(localStorage.getItem(STORAGE_KEY)); return Array.isArray(a) ? a : []; }
+  catch { return []; }
+}
+function saveAlerts() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.alerts.slice(0, 100))); } catch { /* storage full or blocked */ }
+}
+
+/* =========================================================
+   sendAlert — THE single path every alert goes through.
+   1) records it in the activity log
+   2) delivers it as a push notification (ntfy hook below)
+   ========================================================= */
+function sendAlert(type, message, data = {}) {
+  const alert = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    type, message, data,
+    patient: CONFIG.patient.id,
+    ts: Date.now(),
+    push: pushActive() ? 'pending' : 'off'
+  };
+  state.alerts.unshift(alert);
+  state.knownIds.add(alert.id);
+  saveAlerts();
+  if (state.view !== 'alerts') { state.unseen++; }
+  renderTimeline(alert.id);
+  renderBadge(true);
+
+  cloudSaveAlert(alert);                // 1) Firestore: shared live log for every family device
+
+  deliverPush(alert).then(result => {   // 2) ntfy: push notification to family phones
+    if (result === 'off') return;
+    const local = state.alerts.find(a => a.id === alert.id) || alert;
+    local.push = alert.push = result;
+    saveAlerts();
+    renderTimeline();
+    cloudUpdateAlert(alert.id, { push: result });
+  });
+  return alert;
+}
+function pushActive() {
+  return CONFIG.ntfy.enabled && !!CONFIG.ntfy.topic && localStorage.getItem(PUSH_KEY) !== 'off';
+}
+
+/* ===================== NTFY HOOK =====================
+   Live push notifications through ntfy.
+   Uses ntfy's JSON publish API so Arabic text is sent safely in the
+   body (HTTP headers cannot carry Arabic).
+   Returns 'sent' | 'failed' | 'off'.
+   ===================================================== */
+async function deliverPush(alert) {
+  const { server, topic } = CONFIG.ntfy;
+  if (!pushActive()) return 'off';
+  const meta = ALERT_TYPES[alert.type] || {};
+  const body = {
+    topic,
+    title: `مدى · ${meta.label || alert.type}`,
+    message: alert.message,
+    priority: meta.priority || 3,
+    tags: [alert.type]
+  };
+  if (alert.data && alert.data.mapUrl) {
+    body.click = alert.data.mapUrl;
+    body.actions = [{ action: 'view', label: 'افتح الموقع', url: alert.data.mapUrl }];
+  }
+  try {
+    const res = await fetch(server.replace(/\/$/, ''), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return res.ok ? 'sent' : 'failed';
+  } catch (err) {
+    console.warn('[MADA] ntfy push failed:', err);
+    return 'failed';
+  }
+}
+/* =================== END NTFY HOOK =================== */
+
+/* =========================================================
+   Firebase / Firestore — shared live data for the whole family
+   Data model:
+     patients/{patientId}                 profile, zone, place, updatedAt
+     patients/{patientId}/alerts/{id}     type, message, data, ts, push
+   ========================================================= */
+const cloud = { status: 'local', fs: null, db: null, patientRef: null, alertsCol: null, firstAlerts: true };
+
+function parseFirebaseConfig(text) {
+  if (!text) return null;
+  if (typeof text === 'object') return text.apiKey && text.projectId ? text : null;
+  const m = String(text).match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try {
+    const json = m[0]
+      .replace(/^\s*\/\/.*$/gm, '')                            // comment lines
+      .replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":') // quote keys
+      .replace(/'([^']*)'/g, '"$1"')                         // single to double quotes
+      .replace(/,\s*}/g, '}');                                // trailing comma
+    const cfg = JSON.parse(json);
+    return cfg.apiKey && cfg.projectId ? cfg : null;
+  } catch { return null; }
+}
+function firebaseConfig() {
+  return parseFirebaseConfig(CONFIG.firebase) || parseFirebaseConfig(localStorage.getItem(FB_KEY));
+}
+
+async function initCloud() {
+  const cfg = firebaseConfig();
+  if (!cfg) { setSyncStatus('local'); return; }
+  setSyncStatus('connecting');
+  try {
+    const [appMod, fs] = await Promise.all([
+      import(CONFIG.firebaseSdk + 'firebase-app.js'),
+      import(CONFIG.firebaseSdk + 'firebase-firestore.js')
+    ]);
+    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+    const db = fs.getFirestore(app);
+    cloud.fs = fs; cloud.db = db;
+    cloud.patientRef = fs.doc(db, 'patients', CONFIG.patient.id);
+    cloud.alertsCol = fs.collection(cloud.patientRef, 'alerts');
+
+    // Seed the patient document the first time.
+    const timeout = new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), 12000));
+    const snap = await Promise.race([fs.getDoc(cloud.patientRef), timeout]);
+    if (!snap.exists()) {
+      await fs.setDoc(cloud.patientRef, {
+        profile: DEFAULT_PROFILE, zone: state.zone, place: state.place, updatedAt: fs.serverTimestamp()
+      });
+    }
+    setSyncStatus('online');
+    fs.onSnapshot(cloud.patientRef, (d) => applyRemotePatient(d.data()), onCloudError);
+    fs.onSnapshot(fs.query(cloud.alertsCol, fs.orderBy('ts', 'desc'), fs.limit(100)),
+      (qs) => applyRemoteAlerts(qs.docs.map(d => d.data())), onCloudError);
+  } catch (err) {
+    onCloudError(err);
+  }
+}
+function onCloudError(err) {
+  console.warn('[MADA] Firebase:', err);
+  setSyncStatus('error', err && (err.code || err.message));
+}
+
+function cloudSaveAlert(alert) {
+  if (cloud.status !== 'online') return;
+  const { fs } = cloud;
+  fs.setDoc(fs.doc(cloud.alertsCol, alert.id), { ...alert, createdAt: fs.serverTimestamp() }).catch(onCloudError);
+}
+function cloudUpdateAlert(id, fields) {
+  if (cloud.status !== 'online') return;
+  cloud.fs.updateDoc(cloud.fs.doc(cloud.alertsCol, id), fields).catch(() => {});
+}
+function cloudSavePatient(fields) {
+  if (cloud.status !== 'online') return;
+  cloud.fs.setDoc(cloud.patientRef, { ...fields, updatedAt: cloud.fs.serverTimestamp() }, { merge: true }).catch(onCloudError);
+}
+async function cloudClearAlerts(ids) {
+  if (cloud.status !== 'online') return;
+  const { fs } = cloud;
+  for (let i = 0; i < ids.length; i += 450) {
+    const batch = fs.writeBatch(cloud.db);
+    ids.slice(i, i + 450).forEach(id => batch.delete(fs.doc(cloud.alertsCol, id)));
+    await batch.commit().catch(onCloudError);
+  }
+}
+
+function applyRemotePatient(data) {
+  if (!data) return;
+  if (data.profile) { PROFILE = { ...DEFAULT_PROFILE, ...data.profile }; renderProfile(); }
+  if (data.place && data.place !== state.place) { state.place = data.place; renderPlaces(); }
+  if (data.zone && data.zone !== state.zone) applyZoneUI(data.zone);
+  if (data.updatedAt && data.updatedAt.toMillis) {
+    $('#lastUpdate').textContent = 'آخر تحديث: ' + fmtShort(data.updatedAt.toMillis());
+  }
+}
+function applyRemoteAlerts(list) {
+  const fresh = list.filter(a => !state.knownIds.has(a.id));
+  list.forEach(a => state.knownIds.add(a.id));
+  state.alerts = list;
+  saveAlerts();
+  if (!cloud.firstAlerts && fresh.length) {
+    // Alerts raised on another device (e.g. the QR page on a passerby's phone).
+    if (state.view !== 'alerts') state.unseen += fresh.length;
+    const top = fresh[0], meta = ALERT_TYPES[top.type] || {};
+    toast(meta.label || 'تنبيه جديد', top.message, meta.tone === 'warn' ? 'warn' : 'gold', meta.icon || 'bell');
+    if (meta.tone === 'warn') pulseWatch();
+  }
+  cloud.firstAlerts = false;
+  renderTimeline(fresh[0] && fresh[0].id);
+  renderBadge(fresh.length > 0);
+}
+
+function setSyncStatus(status, detail) {
+  cloud.status = status;
+  const chip = $('#syncChip');
+  const labels = { local: 'محلي', connecting: 'جارٍ الربط', online: 'متزامن', error: 'خطأ ربط' };
+  chip.className = 'conn-chip ' + status;
+  chip.querySelector('span').textContent = labels[status];
+  const line = $('#fbStatus');
+  const texts = {
+    local: 'وضع محلي: البيانات محفوظة على هذا الجهاز فقط',
+    connecting: 'جارٍ الاتصال بـ Firebase…',
+    online: 'متصل بـ Firebase: البيانات مشتركة ومباشرة بين كل الأجهزة',
+    error: 'تعذّر الاتصال بـ Firebase' + (detail ? ` (${detail})` : '') + '. تأكد من الإعدادات، ومن إنشاء Firestore Database، ومن أن قواعدها تسمح بالقراءة والكتابة.'
+  };
+  line.className = 'status-line ' + status;
+  line.querySelector('span').textContent = texts[status];
+}
+
+/* =========================================================
+   Toast banners
+   ========================================================= */
+function toast(title, text = '', tone = 'ok', icon = 'check') {
+  const wrap = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (tone === 'warn' ? ' warn' : tone === 'gold' ? ' gold' : '');
+  el.innerHTML = `<div class="t-ic">${svg(icon)}</div><div><b>${esc(title)}</b>${text ? `<span>${esc(text)}</span>` : ''}</div>`;
+  wrap.prepend(el);
+  while (wrap.children.length > 2) wrap.lastElementChild.remove();
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+  el.addEventListener('click', close);
+  setTimeout(close, 3800);
+}
+
+/* =========================================================
+   Tabs / views
+   ========================================================= */
+const VIEWS = ['profile', 'family', 'alerts'];
+const VIEW_TITLES = {
+  profile: ['ساعة مدى · رمز QR', 'بطاقة الطوارئ'],
+  family:  ['متابعة العم عبدالله', 'لوحة العائلة'],
+  alerts:  ['سجل مباشر', 'التنبيهات والنشاط']
+};
+function setAppbarTitle(name) {
+  const [eyebrow, title] = VIEW_TITLES[name];
+  $('#abEyebrow').textContent = eyebrow;
+  $('#abTitle').textContent = title;
+  const t = $('.ab-title'); t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
+}
+window.addEventListener('scroll', () => $('#appbar').classList.toggle('scrolled', window.scrollY > 4), { passive: true });
+function showView(name) {
+  if (name === state.view || !VIEWS.includes(name)) return;
+  const prev = $('#view-' + state.view);
+  const next = $('#view-' + name);
+  prev.classList.remove('active');
+  next.classList.add('active');
+  state.view = name;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === name)));
+  moveIndicator();
+  setAppbarTitle(name);
+  if (name === 'alerts') { state.unseen = 0; renderBadge(); renderTimeline(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+}
+function moveIndicator() {
+  const i = VIEWS.indexOf(state.view);
+  const ind = $('#tabInd');
+  // RTL: first tab is on the right; move left by (tab width + gap) per index.
+  ind.style.transform = `translateX(calc(${-i} * (100% + 6px)))`;
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+document.querySelector('.tabs').addEventListener('keydown', (e) => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const i = VIEWS.indexOf(state.view);
+  const step = e.key === 'ArrowLeft' ? 1 : -1; // RTL
+  const n = VIEWS[(i + step + VIEWS.length) % VIEWS.length];
+  showView(n); $('#tab-' + n).focus();
+});
+
+function renderBadge(bump = false) {
+  const b = $('#alertBadge');
+  b.textContent = state.unseen > 9 ? '9+' : state.unseen;
+  b.classList.toggle('show', state.unseen > 0);
+  if (bump && state.unseen > 0) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+}
+
+/* =========================================================
+   View 1 — Emergency profile actions
+   ========================================================= */
+function renderProfile() {
+  const P = PROFILE;
+  document.querySelectorAll('[data-bind="name"]').forEach(el => { el.textContent = P.name; });
+  document.querySelectorAll('[data-bind="initial"]').forEach(el => {
+    el.textContent = (P.name || '').replace(/^العم\s+/, '').trim().charAt(0) || 'م';
+  });
+  $('#patientMeta').textContent = [P.age ? `${P.age} سنة` : '', P.condition].filter(Boolean).join(' · ');
+  $('#careTips').innerHTML = (P.careTips || []).map(t => `<li>${esc(t)}</li>`).join('');
+  const contact = (c, kind) => c && c.name ? `
+    <div class="contact">
+      <div class="c-ic${kind === 'backup' ? ' backup' : ''}">${svg('user')}</div>
+      <div class="info"><b>${esc(c.name)}${c.relation ? ' — ' + esc(c.relation) : ''}${kind === 'primary' ? ' (مقدم الرعاية)' : ''}</b>
+        <span>${kind === 'primary' ? 'جهة الاتصال الأساسية' : 'جهة اتصال احتياطية'} · <span class="num ltr">${esc(c.phone)}</span></span></div>
+      <a class="mini-call" href="tel:${esc(c.phone)}" data-call="${kind}" aria-label="اتصال ب${esc(c.name)}">${svg('phone')}</a>
+    </div>` : '';
+  $('#contacts').innerHTML = contact(P.caregiver, 'primary') + contact(P.backup, 'backup');
+  $('#medical').innerHTML = (P.medical || []).map(m => `
+    <div class="row${m.level === 'info' ? ' soft' : ''}">${svg(m.level === 'info' ? 'heart' : 'alert')}
+      <div>${m.title ? `<b>${esc(m.title)}:</b> ` : ''}${esc(m.text)}</div></div>`).join('');
+  $('#btnCall').href = 'tel:' + ((P.caregiver && P.caregiver.phone) || '');
+  const waText = encodeURIComponent(`مرحبًا، وجدت ${P.name} وقمت بمسح رمز ساعة مدى. هو معي الآن وبأمان.`);
+  $('#btnWhatsApp').href = `https://wa.me/${(P.caregiver && P.caregiver.whatsapp) || ''}?text=${waText}`;
+  VIEW_TITLES.family[0] = 'متابعة ' + P.name;
+  if (state.view === 'family') $('#abEyebrow').textContent = VIEW_TITLES.family[0];
+}
+
+function setupProfile() {
+  renderProfile();
+
+  $('#btnCall').addEventListener('click', () => {
+    sendAlert('caregiver_called', `الشخص الذي مسح الرمز يتصل ب${PROFILE.caregiver.name} (مقدم الرعاية).`, { contact: 'primary', phone: PROFILE.caregiver.phone });
+    toast('جارٍ الاتصال بمقدم الرعاية', 'رقم تجريبي للعرض · تم إبلاغ العائلة');
+  });
+  $('#contacts').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-call]');
+    if (!a) return;
+    const who = a.dataset.call === 'backup' ? PROFILE.backup : PROFILE.caregiver;
+    sendAlert('caregiver_called', `اتصال ب${who.name} (${a.dataset.call === 'backup' ? 'جهة احتياطية' : 'مقدم الرعاية'}).`, { contact: a.dataset.call, phone: who.phone });
+    toast(`جارٍ الاتصال ب${who.name}`, 'رقم تجريبي للعرض');
+  });
+  $('#btnWhatsApp').addEventListener('click', () => {
+    sendAlert('whatsapp_opened', `تم فتح محادثة واتساب مع ${PROFILE.caregiver.name}.`, { contact: 'primary' });
+    toast('تم فتح واتساب', 'رسالة جاهزة لمقدم الرعاية');
+  });
+  $('#btnShareLocation').addEventListener('click', shareLocation);
+}
+
+function getPosition() {
+  return new Promise((resolve) => {
+    const fallback = (reason) => resolve({ ...CONFIG.fallbackLocation, accuracy: null, simulated: true, reason });
+    if (!('geolocation' in navigator) || !window.isSecureContext) return fallback('unsupported');
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy), simulated: false }),
+      (err) => fallback(err.code === 1 ? 'denied' : 'unavailable'),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+    );
+  });
+}
+
+async function shareLocation() {
+  const btn = $('#btnShareLocation');
+  const label = btn.querySelector('.b-label');
+  btn.disabled = true; btn.classList.add('loading');
+  label.textContent = 'جارٍ تحديد الموقع…';
+
+  const pos = await getPosition();
+  const lat = pos.lat.toFixed(5), lng = pos.lng.toFixed(5);
+  const mapUrl = `https://maps.google.com/?q=${lat},${lng}`;
+
+  sendAlert('location_shared',
+    `تم إرسال موقع ${PROFILE.name} إلى العائلة${pos.simulated ? ' (موقع محاكى)' : ''}.`,
+    { lat: +lat, lng: +lng, accuracy: pos.accuracy, simulated: pos.simulated, mapUrl });
+
+  const res = $('#locResult');
+  res.innerHTML = `
+    <b style="color:var(--green-800)">✓ وصل التنبيه إلى العائلة</b><br>
+    الإحداثيات: <span class="ltr">${lat}, ${lng}</span>
+    ${pos.accuracy ? `<br>الدقة: حوالي <span class="ltr">${pos.accuracy}m</span>` : ''}
+    ${pos.simulated ? '<br><small class="muted">لم يتوفر GPS في هذا المتصفح، فاستُخدم موقع تجريبي.</small>' : ''}
+    <br><a href="${mapUrl}" target="_blank" rel="noopener">افتح على الخريطة</a>`;
+  res.classList.add('show');
+
+  btn.classList.remove('loading');
+  label.textContent = 'تم الإرسال · أرسل مرة أخرى';
+  btn.disabled = false;
+  toast('تم إرسال الموقع والتنبيه', 'العائلة في الطريق، ابقَ معه بهدوء', 'gold', 'pin');
+}
+
+/* =========================================================
+   View 2 — Family dashboard
+   ========================================================= */
+const PLACES = [
+  { id: 'home',   name: 'المنزل',              note: 'مركز النطاق الآمن',  icon: 'home' },
+  { id: 'mosque', name: 'المسجد',              note: 'على بُعد 300 م',      icon: 'mosque' },
+  { id: 'store',  name: 'البقالة المعتادة',     note: 'على بُعد 450 م',      icon: 'store' },
+  { id: 'clinic', name: 'العيادة',             note: 'على بُعد 1.2 كم',     icon: 'clinic' }
+];
+
+function renderPlaces() {
+  const out = state.zone === 'outside';
+  $('#placesList').innerHTML = PLACES.map(p => {
+    const here = !out && state.place === p.id;
+    const cls = here ? 'here' : out ? 'away' : '';
+    const st = here ? 'هنا الآن' : out ? 'ليس هنا' : 'ضمن النطاق';
+    return `<button type="button" class="place ${cls}" data-place="${p.id}" aria-pressed="${here}">
+      <span class="p-ic">${svg(p.icon)}</span>
+      <span class="p-info"><b>${esc(p.name)}</b><span>${esc(p.note)}</span></span>
+      <span class="p-state"><span class="dot"></span>${st}</span>
+    </button>`;
+  }).join('');
+}
+$('#placesList').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-place]');
+  if (!btn) return;
+  const p = PLACES.find(x => x.id === btn.dataset.place);
+  const wasOutside = state.zone === 'outside';
+  if (!wasOutside && state.place === p.id) { toast(`هو في ${p.name} بالفعل`, '', 'ok', 'pin'); return; }
+  state.place = p.id;
+  if (wasOutside) setZone('inside', { silentReturn: true });
+  else cloudSavePatient({ place: p.id });
+  sendAlert('place_arrival', `وصل ${PROFILE.name} إلى ${p.name}${wasOutside ? ' وعاد إلى النطاق الآمن' : ''}.`, { place: p.id });
+  toast(`وصل إلى ${p.name}`, 'مكان مألوف ضمن النطاق الآمن', 'ok', p.icon);
+  renderPlaces();
+});
+
+function applyZoneUI(zone) {
+  state.zone = zone;
+  const out = zone === 'outside';
+  $('#statusCard').classList.toggle('outside', out);
+  $('#zoneSeg').classList.toggle('out', out);
+  document.querySelectorAll('#zoneSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zone === zone)));
+  renderZoneTexts();
+  renderPlaces();
+  $('#watch').classList.toggle('out', out);
+  $('#lastUpdate').textContent = 'آخر تحديث: ' + fmtShort(Date.now());
+}
+function setZone(zone, opts = {}) {
+  if (zone === state.zone) return;
+  const out = zone === 'outside';
+  if (!out && !opts.silentReturn) state.place = 'home';
+  applyZoneUI(zone);
+  cloudSavePatient({ zone, place: state.place });
+
+  if (out) {
+    sendAlert('zone_exit', `${PROFILE.name} خرج من النطاق الآمن حول المنزل. تم تنبيه الساعة بالاهتزاز والضوء.`, { zone: 'home', radius_m: 500 });
+    pulseWatch();
+    toast('تنبيه: خرج من النطاق الآمن', 'أُرسل تنبيه للعائلة · الساعة تنبهه بهدوء', 'warn', 'exit');
+  } else if (!opts.silentReturn) {
+    sendAlert('zone_return', `${PROFILE.name} عاد إلى النطاق الآمن.`, { zone: 'home' });
+    toast('عاد إلى النطاق الآمن', 'الحمد لله، كل شيء على ما يرام', 'ok', 'shield');
+  }
+}
+function renderZoneTexts() {
+  const out = state.zone === 'outside';
+  const pill = $('#zonePill'), banner = $('#zoneBanner');
+  pill.className = 'pill ' + (out ? 'warn' : 'ok');
+  pill.innerHTML = `<span class="dot"></span>${out ? 'خارج النطاق' : 'داخل النطاق'}`;
+  banner.className = 'state-banner ' + (out ? 'warn' : 'ok');
+  banner.innerHTML = out
+    ? `${svg('alert')}<div><b>خرج من النطاق الآمن</b><br>أرسلت الساعة اهتزازًا لطيفًا وضوءًا تحذيريًا، وأُبلغت العائلة بموقعه.</div>`
+    : `${svg('check')}<div><b>في أمان داخل النطاق</b><br>نطاق 500 م حول المنزل. لا حاجة لأي إجراء.</div>`;
+  $('#wearText').textContent = out
+    ? 'التنبيه الصامت يعمل الآن: اهتزاز لطيف وضوء برتقالي، بلا أصوات قد تخيفه.'
+    : 'بدون أصوات مزعجة، حتى لا يرتبك أو يخاف. التنبيه يلفت انتباهه بهدوء.';
+}
+$('#zoneSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-zone]');
+  if (b) setZone(b.dataset.zone);
+});
+
+function pulseWatch() {
+  const w = $('#watch');
+  w.classList.remove('alerting'); void w.offsetWidth; w.classList.add('alerting');
+  clearTimeout(pulseWatch.t);
+  pulseWatch.t = setTimeout(() => w.classList.remove('alerting'), 3200);
+  const canVibrate = navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive);
+  if (canVibrate) { try { navigator.vibrate([120, 80, 120]); } catch { /* ignore */ } }
+}
+$('#btnTestWatch').addEventListener('click', () => {
+  pulseWatch();
+  sendAlert('watch_test', 'تم إرسال اهتزاز لطيف وضوء تنبيه إلى الساعة (بدون صوت).', { vibration: 'gentle', light: 'gold', sound: false });
+  toast('أُرسل تنبيه صامت للساعة', 'اهتزاز لطيف + ضوء، بدون صوت', 'ok', 'vibrate');
+});
+
+function tickWatch() { $('#watchTime').textContent = fmtShort(Date.now()); }
+
+/* =========================================================
+   View 3 — Timeline
+   ========================================================= */
+function renderTimeline(newId) {
+  const list = $('#timeline');
+  const a = state.alerts;
+  $('#sumTotal').textContent = a.length;
+  $('#sumWarn').textContent = a.filter(isWarn).length;
+  $('#sumLast').textContent = a.length ? relTime(a[0].ts) : '—';
+  $('#sumLast').style.fontSize = a.length ? '16px' : '';
+
+  if (!a.length) {
+    list.innerHTML = `<li class="empty"><div class="e-art">${svg('bell')}</div><b>لا توجد أحداث بعد</b>جرّب أزرار بطاقة الطوارئ أو بدّل حالة النطاق الآمن، وستظهر الأحداث هنا مباشرة.</li>`;
+    return;
+  }
+  list.innerHTML = a.map(ev => {
+    const t = ALERT_TYPES[ev.type] || { label: ev.type, icon: 'bell', tone: 'info' };
+    const d = ev.data || {};
+    const extra = d.lat != null
+      ? `<span class="e-data"><span class="ltr">${d.lat}, ${d.lng}</span>${d.simulated ? ' · محاكى' : ''}</span>` : '';
+    const push = ev.push === 'sent' ? '<div class="push sent">✓ أُرسل كإشعار</div>'
+               : ev.push === 'failed' ? '<div class="push fail">تعذّر إرسال الإشعار</div>'
+               : ev.push === 'pending' ? '<div class="push">جارٍ إرسال الإشعار…</div>' : '';
+    return `<li class="ev t-${t.tone}${ev.id === newId ? ' new' : ''}">
+      <span class="e-ic">${svg(t.icon)}</span>
+      <div class="e-body">
+        <div class="e-top"><b>${esc(t.label)}</b><time datetime="${new Date(ev.ts).toISOString()}" title="${esc(fmtTime(ev.ts))}">${esc(fmtTime(ev.ts))}</time></div>
+        <p>${esc(ev.message)}</p>${extra}${push}
+      </div>
+    </li>`;
+  }).join('');
+}
+
+const clearBtn = $('#btnClear');
+clearBtn.addEventListener('click', () => {
+  if (!state.alerts.length) { toast('السجل فارغ بالفعل', '', 'ok', 'check'); return; }
+  if (!clearBtn.classList.contains('confirm')) {
+    clearBtn.classList.add('confirm'); clearBtn.textContent = 'اضغط للتأكيد';
+    clearTimeout(clearBtn.t);
+    clearBtn.t = setTimeout(() => { clearBtn.classList.remove('confirm'); clearBtn.textContent = 'مسح السجل'; }, 3000);
+    return;
+  }
+  clearTimeout(clearBtn.t);
+  cloudClearAlerts(state.alerts.map(a => a.id));
+  state.alerts = []; state.unseen = 0;
+  saveAlerts(); renderTimeline(); renderBadge();
+  clearBtn.classList.remove('confirm'); clearBtn.textContent = 'مسح السجل';
+  toast('تم مسح السجل', 'بداية جديدة للعرض', 'ok', 'check');
+});
+
+/* =========================================================
+   Settings sheet
+   ========================================================= */
+const sheet = $('#sheet'), sheetBg = $('#sheetBg');
+function openSheet() {
+  const stored = localStorage.getItem(FB_KEY);
+  $('#fbConfigInput').value = CONFIG.firebase ? '// مضبوطة داخل الملف (CONFIG.firebase)' : (stored || '');
+  $('#fbConfigInput').disabled = !!CONFIG.firebase;
+  $('#pushToggle').checked = localStorage.getItem(PUSH_KEY) !== 'off';
+  sheet.classList.add('open'); sheetBg.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('#btnCloseSheet').focus(), 50);
+}
+function closeSheet() {
+  sheet.classList.remove('open'); sheetBg.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
+  $('#btnSettings').focus();
+}
+$('#btnSettings').addEventListener('click', openSheet);
+$('#syncChip').addEventListener('click', () => { if (!SCAN_MODE) openSheet(); });
+$('#btnCloseSheet').addEventListener('click', closeSheet);
+sheetBg.addEventListener('click', closeSheet);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+
+$('#btnSaveFb').addEventListener('click', () => {
+  if (CONFIG.firebase) { toast('الإعدادات مضبوطة داخل الملف', 'لا حاجة لإدخالها هنا', 'ok', 'database'); return; }
+  const cfg = parseFirebaseConfig($('#fbConfigInput').value);
+  if (!cfg) { toast('الإعدادات غير مكتملة', 'تأكد أنها تحتوي apiKey و projectId', 'warn', 'alert'); return; }
+  localStorage.setItem(FB_KEY, JSON.stringify(cfg));
+  toast('تم الحفظ', 'جارٍ الربط بـ Firebase…', 'ok', 'database');
+  setTimeout(() => location.reload(), 900);
+});
+$('#btnClearFb').addEventListener('click', () => {
+  localStorage.removeItem(FB_KEY);
+  toast('أُلغي الربط على هذا الجهاز', 'العودة للوضع المحلي', 'ok', 'database');
+  setTimeout(() => location.reload(), 900);
+});
+$('#pushToggle').addEventListener('change', (e) => {
+  localStorage.setItem(PUSH_KEY, e.target.checked ? 'on' : 'off');
+  toast(e.target.checked ? 'الإشعارات مفعّلة من هذا الجهاز' : 'أُوقفت الإشعارات من هذا الجهاز', '', 'ok', 'bell');
+});
+$('#btnTestPush').addEventListener('click', () => {
+  if (!pushActive()) { toast('الإشعارات متوقفة', 'فعّلها من المفتاح أدناه أولًا', 'warn', 'bell'); return; }
+  sendAlert('push_test', 'هذا إشعار تجربة من نظام مدى. إذا وصلك فالإشعارات تعمل ✓', {});
+  toast('أُرسل إشعار التجربة', 'تحقق من تطبيق ntfy على جوالك', 'gold', 'bell');
+});
+function setupLinks() {
+  const base = location.origin + location.pathname;
+  $('#ntfyTopic').textContent = CONFIG.ntfy.topic;
+  $('#btnSubscribe').href = `${CONFIG.ntfy.server.replace(/\/$/, '')}/${CONFIG.ntfy.topic}`;
+  $('#scanUrl').textContent = base + '?scan=1';
+  $('#btnOpenScan').href = base + '?scan=1';
+}
+
+/* =========================================================
+   Boot
+   ========================================================= */
+if (SCAN_MODE) document.body.classList.add('scan-mode');
+hydrateIcons();
+setupLinks();
+setupProfile();
+renderZoneTexts();
+renderPlaces();
+renderTimeline();
+tickWatch(); setInterval(tickWatch, 15000);
+setInterval(() => { if (state.alerts.length) $('#sumLast').textContent = relTime(state.alerts[0].ts); }, 10000);
+
+initCloud();
+// Opening the QR link (?scan=1) = the watch's QR was scanned (once per browser session).
+if (SCAN_MODE && !sessionStorage.getItem('mada.scanned')) {
+  sessionStorage.setItem('mada.scanned', '1');
+  setTimeout(() => {
+    sendAlert('qr_scanned', `تم مسح رمز ساعة ${PROFILE.name} وفتح بطاقة الطوارئ.`, { source: 'watch-qr' });
+    toast('تم إبلاغ العائلة بمسح الرمز', 'شكرًا لمساعدتك', 'gold', 'qr');
+  }, 700);
+}
+
+// Passersby only ever see the emergency card; family devices open on the dashboard.
+const initial = location.hash.slice(1);
+if (!SCAN_MODE) showView(VIEWS.includes(initial) ? initial : 'family');
+moveIndicator();
+
+// Expose for the ntfy step and console demos.
+window.MADA = { sendAlert, CONFIG, state, cloud, get profile() { return PROFILE; } };
+})();
+</script>
+</body>
+</html>
